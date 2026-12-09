@@ -6,11 +6,7 @@ import Errors from "./Errors.js";
 //   if (command.trim().toLowerCase() === "exit") break;
 //   if (isPrimaryCommandValid(command)) {
 //     const result = execCommand(command);
-//     if (result) {
-//       result.forEach((result) => {
-//         console.log(JSON.stringify(result, null, " "));
-//       });
-//     }
+//     if (result) console.log(JSON.stringify(result, null, " "));
 //   } else {
 //     Errors.print(-4, {
 //       param: primaryCommand,
@@ -18,11 +14,7 @@ import Errors from "./Errors.js";
 //     });
 //   }
 // } while (true);
-
-execCommand(
-  'DELETE a FROM user1 WHERE {"_id": "f97d22bd-c962-4b95-9ace-837623f00b4a"}'
-);
-
+execCommand('DELETE b FROM test WHERE {"b": [1,2,3]}');
 async function getCommand(message) {
   const command = stdio.ask(message ?? "");
   return await command;

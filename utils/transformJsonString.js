@@ -2,7 +2,7 @@ import findJson from "./findJson.js";
 import { isDataEqual } from "./utils.js";
 
 export default function transformJsonString(string) {
-  if (string.match(/{/).length !== string.match(/}/).length) {
+  if (string.match(/{/g).length !== string.match(/}/g).length) {
     throw { errCode: -1, param: string };
   }
 
