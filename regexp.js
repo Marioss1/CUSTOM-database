@@ -2,8 +2,17 @@ const JSON_REGEX = "\\{.+}";
 const KEY_REGEX = "[a-zA-Z0-9_]*";
 const EVERYTHING_REGEX = "\\*";
 const OR = "|";
-const MULTIPLE_ARGS_REGEX = (regex, seperator) => {
-  return `${regex}( *${seperator} *${regex})?`;
+const MULTIPLE_ARGS_REGEX = (regex, seperator, includeSpace) => {
+  if (includeSpace == null) {
+    throw {
+      errCode: -9997,
+      param: "OPTIONAL",
+      description: "includeSpace is necessary",
+    };
+  }
+  const spaces = includeSpace ? " *" : "";
+
+  return `${regex}(${spaces}${seperator}${spaces}${regex})?`;
 };
 const OPTIONAL = (regex, includeSpace) => {
   if (includeSpace == null) {
@@ -21,11 +30,11 @@ const INSERT_COMMAND_REGEX = new RegExp(
   "^" +
     setCaptureGroup("primaryCommand", "INSERT") +
     " +" +
-    setCaptureGroup("json", MULTIPLE_ARGS_REGEX(JSON_REGEX, ",")) +
+    setCaptureGroup("json", MULTIPLE_ARGS_REGEX(JSON_REGEX, ",", true)) +
     " +" +
     setCaptureGroup("secondaryCommand", "INTO") +
     " +" +
-    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",")),
+    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",", true)),
   "g"
 );
 
@@ -35,12 +44,12 @@ const DELETE_COMMAND_REGEX = new RegExp(
     " +" +
     setCaptureGroup(
       "columns",
-      MULTIPLE_ARGS_REGEX(KEY_REGEX, ",") + OR + EVERYTHING_REGEX
+      MULTIPLE_ARGS_REGEX(KEY_REGEX, ",", true) + OR + EVERYTHING_REGEX
     ) +
     " +" +
     setCaptureGroup("secondaryCommand", "FROM") +
     " +" +
-    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",")) +
+    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",", true)) +
     `${OPTIONAL(whereClause() + OR + " +" + hasClause(), true)}`,
   "g"
 );
@@ -51,12 +60,12 @@ const SELECT_COMMAND_REGEX = new RegExp(
     " +" +
     setCaptureGroup(
       "columns",
-      `${MULTIPLE_ARGS_REGEX(KEY_REGEX, ",")}|${EVERYTHING_REGEX}`
+      `${MULTIPLE_ARGS_REGEX(KEY_REGEX, ",", true)}|${EVERYTHING_REGEX}`
     ) +
     " +" +
     setCaptureGroup("secondaryCommand", "FROM") +
     " +" +
-    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",")) +
+    setCaptureGroup("tables", MULTIPLE_ARGS_REGEX(KEY_REGEX, ",", true)) +
     `${OPTIONAL(whereClause() + OR + " +" + hasClause(), true)}`,
   "g"
 );
@@ -70,7 +79,7 @@ const UPDATE_COMMAND_REGEX = new RegExp(
     setCaptureGroup("secondaryCommand", "IN") +
     " +" +
     setCaptureGroup("tables", KEY_REGEX) +
-    `${OPTIONAL(whereClause(), true)}`,
+    `${OPTIONAL(whereClause() + OR + " +" + hasClause(), true)}`,
   "g"
 );
 
@@ -98,28 +107,21 @@ function whereClause() {
   const where_clause_regex = `${setCaptureGroup(
     "clause",
     "WHERE +" +
-      setCaptureGroup("jsonClause", MULTIPLE_ARGS_REGEX(JSON_REGEX, ","))
+      setCaptureGroup("jsonClause", MULTIPLE_ARGS_REGEX(JSON_REGEX, ",", false))
   )}`;
 
   return where_clause_regex;
 }
 
 function hasClause() {
-  const has_clause_regex = setCaptureGroup(
-    "clause",
-    "HAS +" +
-      setCaptureGroup("typeOfClause", "[a-z]+") +
-      OPTIONAL(
-        `${setCaptureGroup("method", `\\.[a-z]+\\(${setCaptureGroup("methodArgument", ".+")}\\)`)}`,
-        false
-      )
-  );
+  const has_clause_regex =
+    setCaptureGroup("clause", "HAS") +
+    " +" +
+    setCaptureGroup("typeOfClause", "[a-z]+") +
+    OPTIONAL(
+      `${setCaptureGroup("methods", `\\.${MULTIPLE_ARGS_REGEX("[a-zA-Z]+\\(.+\\)", ".", false)}`)}`,
+      false
+    );
 
   return has_clause_regex;
-
-  // return (
-  //   `(${setCaptureGroup('clause', "HAS")})`
-  //   `${setCaptureGroup("typeOfClause", "[a-z]+")}` +
-  //   `${OPTIONAL(`${setCaptureGroup("method", `\.[a-z]+\\(${setCaptureGroup("methodArgument", ".+")}\\)`)}`)}`
-  // );
 }
