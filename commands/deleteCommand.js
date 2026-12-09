@@ -7,10 +7,11 @@ export default function deleteCommand(groups) {
     if (!isTableExists(table)) {
       throw { errCode: -4058, param: table };
     }
-    if (groups.columns.includes("_id")) {
-      throw { errCode: -2, param: "_id", description: "_id CannotBeDeleted" };
-    }
   }
+  if (groups.columns.includes("_id")) {
+    throw { errCode: -2, param: "_id", description: "_id CannotBeDeleted" };
+  }
+  
   const results = [];
   const newTables = [];
   groups.tables.forEach((table) => {

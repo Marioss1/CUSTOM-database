@@ -1,20 +1,7 @@
 import stdio from "stdio";
 import execCommand from "./execCommand.js";
+import "./polyfill.js";
 import Errors from "./Errors.js";
-import getRegex from "./regexp.js";
-console.log("UPDATE", getRegex("UPDATE "));
-console.log();
-console.log("SELECT", getRegex("SELECT "));
-console.log();
-console.log("INSERT", getRegex("INSERT "));
-console.log();
-console.log("DELETE", getRegex("DELETE "));
-console.log();
-// console.log("HASCLAUSE", getRegex("HASCLAUSE "));
-// console.log();
-// console.log("WHERECLAUSE", getRegex("WHERECLAUSE "));
-
-
 // do {
 //   const command = await getCommand("type exit to exit the program");
 //   if (command.trim().toLowerCase() === "exit") break;
@@ -28,7 +15,7 @@ console.log();
 //     });
 //   }
 // } while (true);
-execCommand('DELETE b FROM test WHERE {"b": [1,2,3]}');
+execCommand('UPDATE {"c": 3} IN tableOne');
 async function getCommand(message) {
   const command = stdio.ask(message ?? "");
   return await command;

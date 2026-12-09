@@ -1,5 +1,5 @@
 const JSON_REGEX = "\\{.+}";
-const KEY_REGEX = "[a-zA-Z0-9_]*";
+const KEY_REGEX = "[a-zA-Z0-9_]+";
 const EVERYTHING_REGEX = "\\*";
 const OR = "|";
 const MULTIPLE_ARGS_REGEX = (regex, seperator, includeSpace) => {
@@ -82,20 +82,19 @@ const UPDATE_COMMAND_REGEX = new RegExp(
     `${OPTIONAL(whereClause() + OR + " +" + hasClause(), true)}`,
   "g"
 );
-
 const HAS_CLAUSE = hasClause();
 const WHERE_CLAUSE = whereClause();
 
-const regex = Object.freeze({
-  INSERT: INSERT_COMMAND_REGEX,
-  DELETE: DELETE_COMMAND_REGEX,
-  UPDATE: UPDATE_COMMAND_REGEX,
-  SELECT: SELECT_COMMAND_REGEX,
-  HASCLAUSE: HAS_CLAUSE,
-  WHERECLAUSE: WHERE_CLAUSE,
-});
-
 export default function getRegex(command) {
+  const regex = Object.freeze({
+    INSERT: INSERT_COMMAND_REGEX,
+    DELETE: DELETE_COMMAND_REGEX,
+    UPDATE: UPDATE_COMMAND_REGEX,
+    SELECT: SELECT_COMMAND_REGEX,
+    HASCLAUSE: HAS_CLAUSE,
+    WHERECLAUSE: WHERE_CLAUSE,
+  });
+
   return regex[/^[A-Z]+ /g.exec(command)?.[0].trim()];
 }
 
@@ -104,12 +103,10 @@ function setCaptureGroup(groupName, pattern) {
 }
 
 function whereClause() {
-  const where_clause_regex = `${setCaptureGroup(
-    "clause",
-    "WHERE +" +
-      setCaptureGroup("jsonClause", MULTIPLE_ARGS_REGEX(JSON_REGEX, ",", false))
-  )}`;
-
+  const where_clause_regex =
+    setCaptureGroup("clause", "WHERE") +
+    " +" +
+    setCaptureGroup("jsonClause", MULTIPLE_ARGS_REGEX(JSON_REGEX, ",", false));
   return where_clause_regex;
 }
 
@@ -119,9 +116,13 @@ function hasClause() {
     " +" +
     setCaptureGroup("typeOfClause", "[a-z]+") +
     OPTIONAL(
-      `${setCaptureGroup("methods", `\\.${MULTIPLE_ARGS_REGEX("[a-zA-Z]+\\(.+\\)", ".", false)}`)}`,
+      `${setCaptureGroup("methodsClause", `\\.${functionRegex()}`)}`,
       false
     );
 
   return has_clause_regex;
+}
+
+function functionRegex() {
+  return `${MULTIPLE_ARGS_REGEX(`${KEY_REGEX}\\(.+\\)`, ".", false)}`;
 }
