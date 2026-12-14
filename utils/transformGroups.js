@@ -1,35 +1,25 @@
 import findJson from "./findJson.js";
 import { isDataEqual } from "./utils.js";
+import { functionRegex } from "../regexp.js";
 
 export default function transformGroups(groups) {
   const transformMap = Object.freeze({
     json: transformJsonString,
     key: transformKey,
-    Clause: transformClauseValue,
+    string: ({ v }) => v,
+    method: transformMethods,
   });
 
   const newGroups = {};
   for (const [k, v] of Object.entries(groups)) {
-    if (k.includes("Clause")) {
-      // anything that includes Clause means
-      // that is the argument of the clause
-      newGroups.clauseValue = transformClauseValue({ k, v });
-    } else if (k.includes("columns") || k.includes("tables")) {
-      newGroups[k] = transformKey({ v });
-    } else if (k.includes("json")) {
-      newGroups[k] = transformJsonString({ v });
-    } else {
-      newGroups[k] = v;
+    const [howToTransform, howToBeReffered, cleanSpaces] = k.split("_");
+    const results = transformMap?.[howToTransform]({ k, v });
+    if (!results) {
+      throw { errCode: -9998, param: howToTransform + " " + howToBeReffered };
     }
+    newGroups[howToBeReffered] = results;
   }
   return newGroups;
-}
-
-function transformClauseValue({ k, v }) {
-  if (k.includes("json")) {
-    let result = transformJsonString({ v });
-    return result;
-  } else return v;
 }
 
 function transformJsonString({ v }) {
@@ -67,6 +57,18 @@ function transformKey({ v }) {
     result.push(element);
   }
   return result;
+}
+
+function transformMethods({ v }) {
+  const regex = new RegExp(
+    `.[a-zA-Z_][a-zA-Z0-9_]\\([a-zA-Z_][a-zA-Z0-9_]\\s*,\\s*\\S.*?\\)`
+  );
+  const matches = v.match(new RegExp(functionRegex(), "g"));
+  const results = [];
+  for (const match of matches) {
+    const x = "";
+  }
+  return results;
 }
 
 export const transformGroupsFunctionsForTesting = { transformJsonString };

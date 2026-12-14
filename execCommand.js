@@ -16,8 +16,7 @@ const command_functions = Object.freeze({
 export default function execCommand(command) {
   const regex = getRegex(command);
   if (!regex || new RegExp(regex).exec(command)?.[0] !== command) {
-    Errors.print(-4, { param: command });
-    return false;
+    throw { errCode: -4, param: command };
   }
   try {
     const groups = transformGroups(cleanUpGroups(getGroups(regex, command)));
