@@ -1,6 +1,5 @@
 import stdio from "stdio";
 import execCommand from "./execCommand.js";
-import "./polyfill.js";
 import Errors from "./Errors.js";
 // do {
 //   const command = await getCommand("type exit to exit the program");
@@ -15,7 +14,9 @@ import Errors from "./Errors.js";
 //     });
 //   }
 // } while (true);
-execCommand('UPDATE {"c": 3} IN tableOne');
+execCommand(
+  "DELETE columnOne, columnsTwo FROM tableOne,tableTwo HAS string.method(a, 4).method(c, 2)"
+);
 async function getCommand(message) {
   const command = stdio.ask(message ?? "");
   return await command;

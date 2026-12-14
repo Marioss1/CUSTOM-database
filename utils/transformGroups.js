@@ -1,6 +1,5 @@
 import findJson from "./findJson.js";
 import { isDataEqual } from "./utils.js";
-import { functionRegex } from "../regexp.js";
 
 export default function transformGroups(groups) {
   const transformMap = Object.freeze({
@@ -61,14 +60,28 @@ function transformKey({ v }) {
 
 function transformMethods({ v }) {
   const regex = new RegExp(
-    `.[a-zA-Z_][a-zA-Z0-9_]\\([a-zA-Z_][a-zA-Z0-9_]\\s*,\\s*\\S.*?\\)`
+    `.[a-zA-Z_][a-zA-Z0-9_]*\\([a-zA-Z_][a-zA-Z0-9_]*\\s*,\\s*\\S.*?\\)`,
+    "g"
   );
-  const matches = v.match(new RegExp(functionRegex(), "g"));
-  const results = [];
-  for (const match of matches) {
-    const x = "";
+  const matches = setGroups(v.match(regex));
+
+  return matches;
+
+  function setGroups(matches) {
+    const regex = new RegExp(
+      `.(?<method>[a-zA-Z_][a-zA-Z0-9_]*)\\((?<key>[a-zA-Z_][a-zA-Z0-9_]*)\\s*,\\s*(?<value>\\S.*)\\)`
+    );
+    const newMatches = [];
+    for (const match of matches) {
+      const groups = regex.exec(match).groups;
+      newMatches.push({
+        method: groups.method,
+        key: groups.key,
+        values: JSON.parse(groups.value),
+      });
+    }
+    return newMatches;
   }
-  return results;
 }
 
 export const transformGroupsFunctionsForTesting = { transformJsonString };
