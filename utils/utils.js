@@ -5,3 +5,4 @@ export { default as isTableExists } from "./isTableExists.js";
 export { default as findJson } from "./findJson.js";
 export { default as checkClause } from "./checkClause.js";
 export { default as transformGroups } from "./transformGroups.js";
+export { default as findMethods } from "./findMethods.js";

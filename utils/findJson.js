@@ -1,3 +1,5 @@
+import * as constants from "../constants.js";
+
 export default function findJson(str) {
   const result = [];
   let stack = 0;
@@ -13,11 +15,18 @@ export default function findJson(str) {
         try {
           const match = JSON.parse(str.slice(firstOccurence, i + 1));
           if (Object.keys(match).length === 0)
-            throw { errCode: -1, param: match, description: "EmptyObject" };
+            throw {
+              errCode: constants.INVALID_JSON_ERROR_CODE,
+              param: match,
+              description: "EmptyObject",
+            };
           result.push(match);
           firstOccurence = undefined;
         } catch (error) {
-          throw { errCode: -1, param: str.slice(firstOccurence, i + 1) };
+          throw {
+            errCode: constants.INVALID_JSON_ERROR_CODE,
+            param: str.slice(firstOccurence, i + 1),
+          };
         }
       }
     }

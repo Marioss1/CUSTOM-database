@@ -1,13 +1,16 @@
+import * as errCode from "./constants.js";
+
 export default class Errors {
   #ErrorsMap = new Map([
-    [-1, this.invalidJsonObj],
-    [-2, this.invalidIdentifier],
-// deprecated [-3, this.invalidSubCommand],
-    [-4, this.invalidCommand],
-    [-5, this.InvalidClause],
-    [-4058, this.tableDoesNotExist],
-    [9998, this.invalidGroupName],
-    [-9999, this.undefinedErrorsCode],
+    [errCode.INVALID_JSON_ERROR_CODE, this.invalidJsonObj],
+    [errCode.INVALID_IDENTIFIER_ERROR_CODE, this.invalidIdentifier],
+    // deprecated [-3, this.invalidSubCommand],
+    [errCode.INVALID_COMMAND_ERROR_CODE, this.invalidCommand],
+    [errCode.INVALID_CLAUSE_ERROR_CODE, this.InvalidClause],
+    [errCode.INVALID_TABLE_DOES_NOT_EXISTS_ERROR_CODE, this.tableDoesNotExist],
+    [errCode.INVALID_GROUP_NAME_ERROR_CODE, this.invalidGroupName],
+    [errCode.UNDEFINED_ERROR_CODE, this.undefinedErrorsCode],
+    [errCode.INVALID_METHOD_SYNTAX, this.invalidMethodSyntax],
   ]);
 
   constructor(errCode) {
@@ -60,5 +63,8 @@ export default class Errors {
   }
   InvalidClause(arg, description) {
     console.error(`InvalidClauseCommand: '${arg}' ${description ?? ""}`);
+  }
+  invalidMethodSyntax(arg, description) {
+    console.error(`invalidMethodSyntax: '${arg}' ${description ?? ""}`);
   }
 }

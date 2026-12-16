@@ -1,5 +1,4 @@
-import findJson from "./findJson.js";
-import { isDataEqual } from "./utils.js";
+import { isDataEqual, findJson, findMethods } from "./utils.js";
 
 export default function transformGroups(groups) {
   const transformMap = Object.freeze({
@@ -59,11 +58,7 @@ function transformKey({ v }) {
 }
 
 function transformMethods({ v }) {
-  const regex = new RegExp(
-    `.[a-zA-Z_][a-zA-Z0-9_]*\\([a-zA-Z_][a-zA-Z0-9_]*\\s*,\\s*\\S.*?\\)`,
-    "g"
-  );
-  const matches = setGroups(v.match(regex));
+  const matches = setGroups(findMethods(v));
 
   return matches;
 
